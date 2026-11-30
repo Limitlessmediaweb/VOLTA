@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, isFinePointer } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -26,6 +26,7 @@ export function HorizontalScroll({ count, header, aside, item, label }: Props) {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(MQ.motion, () => {
+      if (!isFinePointer()) return; // telefono/tablet: sezione normale, niente pin/scrub
       setEnhanced(true);
       setActive(0);
       const t = track.current!;

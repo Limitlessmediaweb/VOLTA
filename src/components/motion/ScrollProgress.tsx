@@ -1,13 +1,32 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, isFinePointer } from "@/lib/gsap";
 
 /** Un filamento in cima alla pagina che si accende man mano che scorri. */
 export function ScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
+    if (!isFinePointer()) {
+      // Telefono/tablet: niente ScrollTrigger, solo lettura della posizione (non sposta mai la pagina).
+      const el = bar.current!;
+      let raf = 0;
+      const paint = () => {
+        raf = 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        el.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      };
+      const onScroll = () => {
+        if (!raf) raf = requestAnimationFrame(paint);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      paint();
+      return () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("scroll", onScroll);
+      };
+    }
     gsap.set(bar.current, { scaleX: 0 });
     gsap.to(bar.current, {
       scaleX: 1,

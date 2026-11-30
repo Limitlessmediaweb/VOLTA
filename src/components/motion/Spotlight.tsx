@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, useGSAP, ScrollTrigger, MQ } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, onEnterView } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /**
  * Cono di luce. Il contenuto base è sempre leggibile; lo strato `reveal` (decorativo, aria-hidden)
  * compare solo dentro la luce, tramite una maschera radial-gradient pilotata da variabili CSS.
- * Desktop: segue il puntatore (aggiornato in requestAnimationFrame). Mobile: scende con lo scroll.
+ * Desktop: segue il puntatore (aggiornato in requestAnimationFrame). Mobile: scende una volta da sola
+ * quando la sezione entra nello schermo (a tempo, non legata allo scroll: niente scrub su touch).
  */
 export function Spotlight({ children, reveal, className }: { children: ReactNode; reveal: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -53,7 +54,7 @@ export function Spotlight({ children, reveal, className }: { children: ReactNode
       };
     });
 
-    // Touch / puntatore grossolano: la luce scende lungo la sezione con lo scroll.
+    // Touch / puntatore grossolano: la luce scende lungo la sezione (a tempo, senza ScrollTrigger).
     mm.add("(hover: none), (pointer: coarse)", () => {
       if (!window.matchMedia(MQ.motion).matches) return;
       el.classList.add("is-lit");
@@ -67,18 +68,13 @@ export function Spotlight({ children, reveal, className }: { children: ReactNode
         gsap.set(aura.current, { x, y });
       };
       apply();
-      const st = ScrollTrigger.create({
-        trigger: el,
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-        onUpdate: (self) => {
-          state.p = self.progress;
-          apply();
-        },
-      });
+      let tween: ReturnType<typeof gsap.to> | undefined;
+      const stop = onEnterView(el, () => {
+        tween = gsap.to(state, { p: 0.55, duration: 3.2, ease: "sine.inOut", delay: 0.6, onUpdate: apply });
+      }, 1);
       return () => {
-        st.kill();
+        stop();
+        tween?.kill();
         el.classList.remove("is-lit");
       };
     });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { gsap, useGSAP, ScrollTrigger, MQ } from "@/lib/gsap";
+import { gsap, useGSAP, ScrollTrigger, MQ, isFinePointer } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -26,6 +26,7 @@ export function PinnedSteps({ count, visual, step, header, className, label }: P
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(MQ.motion, () => {
+      if (!isFinePointer()) return; // telefono/tablet: sezione normale, niente pin/scrub
       setEnhanced(true);
       setActive(0);
       let last = 0;

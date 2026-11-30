@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, isFinePointer, onEnterView } from "@/lib/gsap";
 
 type Props = {
   as?: ElementType;
@@ -20,6 +20,12 @@ export function Reveal({ as: Tag = "div", children, className, y = 36, delay = 0
     const el = ref.current!;
     const mm = gsap.matchMedia();
     mm.add(MQ.motion, () => {
+      if (!isFinePointer()) {
+        // Telefono/tablet: solo opacity/transform con IntersectionObserver.
+        gsap.set(el, { opacity: 0, y });
+        el.dataset.animReady = "";
+        return onEnterView(el, () => gsap.to(el, { opacity: 1, y: 0, duration: 1.1, delay, ease: "expo.out" }), 0.88);
+      }
       gsap.from(el, { autoAlpha: 0, y, duration: 1.1, delay, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
       el.dataset.animReady = "";
     });
@@ -41,6 +47,11 @@ export function Stagger({ as: Tag = "div", children, className, y = 32, id }: Om
     const el = ref.current!;
     const mm = gsap.matchMedia();
     mm.add(MQ.motion, () => {
+      if (!isFinePointer()) {
+        gsap.set(el.children, { opacity: 0, y });
+        el.dataset.animReady = "";
+        return onEnterView(el, () => gsap.to(el.children, { opacity: 1, y: 0, duration: 1, stagger: 0.09, ease: "expo.out" }));
+      }
       gsap.from(el.children, {
         autoAlpha: 0,
         y,

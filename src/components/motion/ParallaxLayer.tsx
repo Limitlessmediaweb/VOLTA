@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, isFinePointer } from "@/lib/gsap";
 
 /** Strato che scorre a velocità diversa (speed: frazione dell'altezza viewport). */
 export function ParallaxLayer({ children, speed = 0.15, className }: { children?: ReactNode; speed?: number; className?: string }) {
@@ -10,6 +10,7 @@ export function ParallaxLayer({ children, speed = 0.15, className }: { children?
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(MQ.motion, () => {
+      if (!isFinePointer()) return; // telefono/tablet: sezione normale, niente pin/scrub
       gsap.fromTo(
         ref.current,
         { yPercent: -speed * 100 },

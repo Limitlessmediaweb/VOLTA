@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, isFinePointer, onEnterView } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,6 +26,14 @@ export function FlickerText({ as: Tag = "span", children, className }: { as?: El
         .fromTo(el, { textShadow: "0 0 0px transparent" }, { textShadow: "0 0 28px var(--glow)", duration: 0.8 }, "<");
       gsap.set(el, { opacity: 0.18 });
       el.dataset.animReady = "";
+      if (!isFinePointer()) {
+        // Telefono/tablet: IntersectionObserver al posto di ScrollTrigger.
+        const stop = onEnterView(el, () => tl.play(), 0.8);
+        return () => {
+          stop();
+          tl.kill();
+        };
+      }
       const st = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 80%", once: true, onEnter: () => tl.play() } });
       return () => {
         st.kill();

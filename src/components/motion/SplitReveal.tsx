@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, SplitText, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, SplitText, ScrollTrigger, useGSAP, MQ, isFinePointer, onEnterView } from "@/lib/gsap";
 import { onIntroDone } from "./introSignal";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +25,15 @@ export function SplitReveal({ as: Tag = "h2", children, className, trigger = "sc
       if (!el) return;
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
+        if (!isFinePointer()) {
+          // Telefono/tablet: niente SplitText (non cambia l'altezza del titolo), il blocco intero
+          // compare con opacity/transform; "scroll" con IntersectionObserver, "load" dopo l'intro.
+          const isLoad = trigger === "load";
+          gsap.set(el, isLoad ? { opacity: 0.02, y: 16 } : { opacity: 0, y: 28 });
+          el.dataset.animReady = "";
+          const play = () => gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", delay });
+          return isLoad ? onIntroDone(play) : onEnterView(el, play);
+        }
         let off: (() => void) | undefined;
         const split = SplitText.create(el, {
           type: "lines,words",

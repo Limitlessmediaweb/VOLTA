@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, isFinePointer, onEnterView } from "@/lib/gsap";
 import { onIntroDone } from "./introSignal";
 
 /** Parola con sottolineatura a filamento disegnata con DrawSVG. */
@@ -12,6 +12,11 @@ export function DrawUnderline({ children, onLoad = false }: { children: ReactNod
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
+        if (!onLoad && !isFinePointer()) {
+          // Telefono/tablet: IntersectionObserver al posto di ScrollTrigger.
+          const t = gsap.from("path", { drawSVG: "0%", duration: 1.4, ease: "power2.inOut", delay: 0.2, paused: true });
+          return onEnterView(ref.current!, () => t.play());
+        }
         const tween = gsap.from("path", {
           drawSVG: "0%",
           duration: 1.4,

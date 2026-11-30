@@ -3,13 +3,17 @@
 import Lenis from "lenis";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { gsap, ScrollTrigger, MQ } from "@/lib/gsap";
+import { gsap, ScrollTrigger, MQ, isFinePointer } from "@/lib/gsap";
 
-/** Lenis sincronizzato con ScrollTrigger tramite il ticker GSAP. Spento con prefers-reduced-motion. */
+/**
+ * Lenis sincronizzato con ScrollTrigger tramite il ticker GSAP. Spento con prefers-reduced-motion.
+ * Su telefono/tablet (puntatore non "fine") niente Lenis e niente refresh: scroll nativo.
+ */
 export function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (!isFinePointer()) return;
     let lenis: Lenis | null = null;
     let tick: ((time: number) => void) | null = null;
 
@@ -33,6 +37,7 @@ export function SmoothScroll() {
 
   // A ogni cambio pagina torna in cima e ricalcola.
   useEffect(() => {
+    if (!isFinePointer()) return;
     const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
     if (!window.location.hash) lenis?.scrollTo(0, { immediate: true });
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());

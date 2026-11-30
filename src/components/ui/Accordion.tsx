@@ -54,10 +54,11 @@ export function Accordion({ items, headingLevel = "h3" }: { items: Item[]; headi
                     aria-hidden
                     className={cn(
                       "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-line-strong transition-[transform,border-color,box-shadow] duration-500",
-                      isOpen && "rotate-45 border-light shadow-[0_0_24px_-6px_var(--light)]",
+                      // Su telefono ruota solo il "+" (il cerchio ruotato allargava il riquadro di 8px oltre il bordo).
+                      isOpen && "border-light shadow-[0_0_24px_-6px_var(--light)] lg:rotate-45",
                     )}
                   >
-                    <Plus className="size-4" />
+                    <Plus className={cn("size-4 transition-transform duration-500", isOpen && "max-lg:rotate-45")} />
                   </span>
                 </button>
               </H>
